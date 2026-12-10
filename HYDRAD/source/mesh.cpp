@@ -372,7 +372,7 @@ do {
 #ifdef TIME_VARIABLE_ABUNDANCES
                  NewCellProperties[0].rho_f[1] = ( CellProperties.rho_f[1] + RightCellProperties.rho_f[1] ) / 2.0;
 #ifdef PONDEROMOTIVE
-                 NewCellProperties[0].rho_vp_f[1] = ( CellProperties.rho_vp_f[1] + RightCellProperties.rho_vp_f[1] ) / 2.0;
+                 NewCellProperties[0].rho_vvp_f[1] = ( CellProperties.rho_vvp_f[1] + RightCellProperties.rho_vvp_f[1] ) / 2.0;
 #endif // PONDEROMOTIVE
 #endif // TIME_VARIABLE_ABUNDANCES
 
@@ -646,17 +646,17 @@ do {
 #endif // LINEAR_RESTRICTION
 
 #ifdef PONDEROMOTIVE
-                          y[1] = FarLeftCellProperties.rho_vp_f[1];
-						y[2] = LeftCellProperties.rho_vp_f[1];
-						y[3] = CellProperties.rho_vp_f[1];
-						y[4] = RightCellProperties.rho_vp_f[1];
-						y[5] = FarRightCellProperties.rho_vp_f[1];
+                          y[1] = FarLeftCellProperties.rho_vvp_f[1];
+						y[2] = LeftCellProperties.rho_vvp_f[1];
+						y[3] = CellProperties.rho_vvp_f[1];
+						y[4] = RightCellProperties.rho_vvp_f[1];
+						y[5] = FarRightCellProperties.rho_vvp_f[1];
 #ifdef LINEAR_RESTRICTION
-                        LinearFit( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vp_f[1]) );
-                        LinearFit( &(x[2]), &(y[2]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vp_f[1]) );
+                        LinearFit( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vvp_f[1]) );
+                        LinearFit( &(x[2]), &(y[2]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vvp_f[1]) );
 #else
-                        FitPolynomial4( x, y, NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vp_f[1]), &error );
-                        FitPolynomial4( &(x[1]), &(y[1]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vp_f[1]), &error );
+                        FitPolynomial4( x, y, NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vvp_f[1]), &error );
+                        FitPolynomial4( &(x[1]), &(y[1]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vvp_f[1]), &error );
 #endif // LINEAR_RESTRICTION
 
 #endif // PONDEROMOTIVE
@@ -757,16 +757,16 @@ do {
 #endif // LINEAR_RESTRICTION
 
 #ifdef PONDEROMOTIVE
-						y[2] = LeftCellProperties.rho_vp_f[1];
-						y[3] = CellProperties.rho_vp_f[1];
-						y[4] = RightCellProperties.rho_vp_f[1];
-						y[5] = FarRightCellProperties.rho_vp_f[1];
+						y[2] = LeftCellProperties.rho_vvp_f[1];
+						y[3] = CellProperties.rho_vvp_f[1];
+						y[4] = RightCellProperties.rho_vvp_f[1];
+						y[5] = FarRightCellProperties.rho_vvp_f[1];
 #ifdef LINEAR_RESTRICTION
-						LinearFit( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vp_f[1]) );
-						LinearFit( &(x[2]), &(y[2]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vp_f[1]) );
+						LinearFit( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vvp_f[1]) );
+						LinearFit( &(x[2]), &(y[2]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vvp_f[1]) );
 #else
-						FitPolynomial4( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vp_f[1]), &error );
-						FitPolynomial4( &(x[1]), &(y[1]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vp_f[1]), &error );
+						FitPolynomial4( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vvp_f[1]), &error );
+						FitPolynomial4( &(x[1]), &(y[1]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vvp_f[1]), &error );
 #endif // LINEAR_RESTRICTION
 
 #endif // PONDEROMOTIVE
@@ -868,16 +868,16 @@ do {
 #endif // LINEAR_RESTRICTION
 
 #ifdef PONDEROMOTIVE
-						y[1] = FarLeftCellProperties.rho_vp_f[1];
-						y[2] = LeftCellProperties.rho_vp_f[1];
-						y[3] = CellProperties.rho_vp_f[1];
-						y[4] = RightCellProperties.rho_vp_f[1];
+						y[1] = FarLeftCellProperties.rho_vvp_f[1];
+						y[2] = LeftCellProperties.rho_vvp_f[1];
+						y[3] = CellProperties.rho_vvp_f[1];
+						y[4] = RightCellProperties.rho_vvp_f[1];
 #ifdef LINEAR_RESTRICTION
-						LinearFit( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vp_f[1]) );
-						LinearFit( &(x[2]), &(y[2]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vp_f[1]) );
+						LinearFit( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vvp_f[1]) );
+						LinearFit( &(x[2]), &(y[2]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vvp_f[1]) );
 #else
-						FitPolynomial4( x, y, NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vp_f[1]), &error );
-						FitPolynomial4( x, y, NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vp_f[1]), &error );
+						FitPolynomial4( x, y, NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vvp_f[1]), &error );
+						FitPolynomial4( x, y, NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vvp_f[1]), &error );
 #endif // LINEAR_RESTRICTION
 
 #endif // PONDEROMOTIVE
@@ -945,10 +945,10 @@ do {
                     LinearFit( x, y, NewCellProperties[1].s[1], &(NewCellProperties[1].rho_f[1]) );
                 
 #ifdef PONDEROMOTIVE
-                    y[1] = CellProperties.rho_vp_f[1];
-                    y[2] = RightCellProperties.rho_vp_f[1];
-                    LinearFit( x, y, NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vp_f[1]) );
-                    LinearFit( x, y, NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vp_f[1]) );
+                    y[1] = CellProperties.rho_vvp_f[1];
+                    y[2] = RightCellProperties.rho_vvp_f[1];
+                    LinearFit( x, y, NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vvp_f[1]) );
+                    LinearFit( x, y, NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vvp_f[1]) );
                     
 #endif // PONDEROMOTIVE
 
@@ -987,14 +987,14 @@ do {
 				NewCellProperties[0].rho_f[1] *= fWeight;
 				NewCellProperties[1].rho_f[1] *= fWeight;
 #ifdef PONDEROMOTIVE
-				if( NewCellProperties[0].rho_vp_f[1] || NewCellProperties[1].rho_vp_f[1] )
+				if( NewCellProperties[0].rho_vvp_f[1] || NewCellProperties[1].rho_vvp_f[1] )
 				{
-                    temp1 = ( 2.0 * CellProperties.rho_vp_f[1] ) - ( NewCellProperties[0].rho_vp_f[1] + NewCellProperties[1].rho_vp_f[1] );
-                    temp2 = fabs( NewCellProperties[0].rho_vp_f[1] );
-                    temp3 = fabs( NewCellProperties[1].rho_vp_f[1] );
+                    temp1 = ( 2.0 * CellProperties.rho_vvp_f[1] ) - ( NewCellProperties[0].rho_vvp_f[1] + NewCellProperties[1].rho_vvp_f[1] );
+                    temp2 = fabs( NewCellProperties[0].rho_vvp_f[1] );
+                    temp3 = fabs( NewCellProperties[1].rho_vvp_f[1] );
                     temp4 = temp1 / ( temp2 + temp3 );
-                    NewCellProperties[0].rho_vp_f[1] += ( temp2 * temp4 );
-                    NewCellProperties[1].rho_vp_f[1] += ( temp3 * temp4 );
+                    NewCellProperties[0].rho_vvp_f[1] += ( temp2 * temp4 );
+                    NewCellProperties[1].rho_vvp_f[1] += ( temp3 * temp4 );
 				}
 #endif // PONDEROMOTIVE
 #endif // TIME_VARIABLE_ABUNDANCES
@@ -1217,17 +1217,17 @@ do {
 #endif // LINEAR_RESTRICTION
 
 #ifdef PONDEROMOTIVE
-						y[1] = FarLeftCellProperties.rho_vp_f[1];
-						y[2] = LeftCellProperties.rho_vp_f[1];
-						y[3] = CellProperties.rho_vp_f[1];
-						y[4] = RightCellProperties.rho_vp_f[1];
-						y[5] = FarRightCellProperties.rho_vp_f[1];
+						y[1] = FarLeftCellProperties.rho_vvp_f[1];
+						y[2] = LeftCellProperties.rho_vvp_f[1];
+						y[3] = CellProperties.rho_vvp_f[1];
+						y[4] = RightCellProperties.rho_vvp_f[1];
+						y[5] = FarRightCellProperties.rho_vvp_f[1];
 #ifdef LINEAR_RESTRICTION
-						LinearFit( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vp_f[1]) );
-						LinearFit( &(x[2]), &(y[2]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vp_f[1]) );
+						LinearFit( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vvp_f[1]) );
+						LinearFit( &(x[2]), &(y[2]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vvp_f[1]) );
 #else
-						FitPolynomial4( x, y, NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vp_f[1]), &error );
-						FitPolynomial4( &(x[1]), &(y[1]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vp_f[1]), &error );
+						FitPolynomial4( x, y, NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vvp_f[1]), &error );
+						FitPolynomial4( &(x[1]), &(y[1]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vvp_f[1]), &error );
 #endif // LINEAR_RESTRICTION
 
 #endif // PONDEROMOTIVE
@@ -1329,16 +1329,16 @@ do {
 #endif // LINEAR_RESTRICTION
 
 #ifdef PONDEROMOTIVE
-						y[2] = LeftCellProperties.rho_vp_f[1];
-						y[3] = CellProperties.rho_vp_f[1];
-						y[4] = RightCellProperties.rho_vp_f[1];
-						y[5] = FarRightCellProperties.rho_vp_f[1];
+						y[2] = LeftCellProperties.rho_vvp_f[1];
+						y[3] = CellProperties.rho_vvp_f[1];
+						y[4] = RightCellProperties.rho_vvp_f[1];
+						y[5] = FarRightCellProperties.rho_vvp_f[1];
 #ifdef LINEAR_RESTRICTION
-						LinearFit( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vp_f[1]) );
-						LinearFit( &(x[2]), &(y[2]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vp_f[1]) );
+						LinearFit( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vvp_f[1]) );
+						LinearFit( &(x[2]), &(y[2]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vvp_f[1]) );
 #else
-						FitPolynomial4( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vp_f[1]), &error );
-						FitPolynomial4( &(x[1]), &(y[1]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vp_f[1]), &error );
+						FitPolynomial4( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vvp_f[1]), &error );
+						FitPolynomial4( &(x[1]), &(y[1]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vvp_f[1]), &error );
 #endif // LINEAR_RESTRICTION
                         
 #endif // PONDEROMOTIVE
@@ -1440,16 +1440,16 @@ do {
 #endif // LINEAR_RESTRICTION
 
 #ifdef PONDEROMOTIVE
-						y[1] = FarLeftCellProperties.rho_vp_f[1];
-						y[2] = LeftCellProperties.rho_vp_f[1];
-						y[3] = CellProperties.rho_vp_f[1];
-						y[4] = RightCellProperties.rho_vp_f[1];
+						y[1] = FarLeftCellProperties.rho_vvp_f[1];
+						y[2] = LeftCellProperties.rho_vvp_f[1];
+						y[3] = CellProperties.rho_vvp_f[1];
+						y[4] = RightCellProperties.rho_vvp_f[1];
 #ifdef LINEAR_RESTRICTION
-						LinearFit( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vp_f[1]) );
-						LinearFit( &(x[2]), &(y[2]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vp_f[1]) );
+						LinearFit( &(x[1]), &(y[1]), NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vvp_f[1]) );
+						LinearFit( &(x[2]), &(y[2]), NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vvp_f[1]) );
 #else
-						FitPolynomial4( x, y, NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vp_f[1]), &error );
-						FitPolynomial4( x, y, NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vp_f[1]), &error );
+						FitPolynomial4( x, y, NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vvp_f[1]), &error );
+						FitPolynomial4( x, y, NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vvp_f[1]), &error );
 #endif // LINEAR_RESTRICTION
 
 #endif // PONDEROMOTIVE
@@ -1518,10 +1518,10 @@ do {
                     LinearFit( x, y, NewCellProperties[1].s[1], &(NewCellProperties[1].rho_f[1]) );
                     
 #ifdef PONDEROMOTIVE
-                    y[1] = LeftCellProperties.rho_vp_f[1];
-                    y[2] = CellProperties.rho_vp_f[1];
-                    LinearFit( x, y, NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vp_f[1]) );
-                    LinearFit( x, y, NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vp_f[1]) );
+                    y[1] = LeftCellProperties.rho_vvp_f[1];
+                    y[2] = CellProperties.rho_vvp_f[1];
+                    LinearFit( x, y, NewCellProperties[0].s[1], &(NewCellProperties[0].rho_vvp_f[1]) );
+                    LinearFit( x, y, NewCellProperties[1].s[1], &(NewCellProperties[1].rho_vvp_f[1]) );
                     
 #endif // PONDEROMOTIVE
 
@@ -1560,14 +1560,14 @@ do {
 				NewCellProperties[0].rho_f[1] *= fWeight;
 				NewCellProperties[1].rho_f[1] *= fWeight;
 #ifdef PONDEROMOTIVE
-				if( NewCellProperties[0].rho_vp_f[1] || NewCellProperties[1].rho_vp_f[1] )
+				if( NewCellProperties[0].rho_vvp_f[1] || NewCellProperties[1].rho_vvp_f[1] )
 				{
-                    temp1 = ( 2.0 * CellProperties.rho_vp_f[1] ) - ( NewCellProperties[0].rho_vp_f[1] + NewCellProperties[1].rho_vp_f[1] );
-                    temp2 = fabs( NewCellProperties[0].rho_vp_f[1] );
-                    temp3 = fabs( NewCellProperties[1].rho_vp_f[1] );
+                    temp1 = ( 2.0 * CellProperties.rho_vvp_f[1] ) - ( NewCellProperties[0].rho_vvp_f[1] + NewCellProperties[1].rho_vvp_f[1] );
+                    temp2 = fabs( NewCellProperties[0].rho_vvp_f[1] );
+                    temp3 = fabs( NewCellProperties[1].rho_vvp_f[1] );
                     temp4 = temp1 / ( temp2 + temp3 );
-                    NewCellProperties[0].rho_vp_f[1] += ( temp2 * temp4 );
-                    NewCellProperties[1].rho_vp_f[1] += ( temp3 * temp4 );
+                    NewCellProperties[0].rho_vvp_f[1] += ( temp2 * temp4 );
+                    NewCellProperties[1].rho_vvp_f[1] += ( temp3 * temp4 );
 				}
 #endif // PONDEROMOTIVE
 #endif // TIME_VARIABLE_ABUNDANCES
@@ -1641,7 +1641,7 @@ void CAdaptiveMesh::EnforceBoundaryConditions( void )
 	CellProperties[0].rho_v[1] = 0.0;
 	#ifdef TIME_VARIABLE_ABUNDANCES 
     #ifdef PONDEROMOTIVE
-	CellProperties[0].rho_vp_f[1] = 0.0;
+	CellProperties[0].rho_vvp_f[1] = 0.0;
 	#endif // PONDEROMOTIVE
     #endif // TIME_VARIABLE_ABUNDANCES
     pActiveCell->UpdateCellProperties( &(CellProperties[0]) );
@@ -1652,7 +1652,7 @@ void CAdaptiveMesh::EnforceBoundaryConditions( void )
 	CellProperties[0].rho_v[1] = 0.0;
     #ifdef TIME_VARIABLE_ABUNDANCES 
     #ifdef PONDEROMOTIVE
-	CellProperties[0].rho_vp_f[1] = 0.0;
+	CellProperties[0].rho_vvp_f[1] = 0.0;
     #endif // PONDEROMOTIVE
     #endif // TIME_VARIABLE_ABUNDANCES
 	pActiveCell->UpdateCellProperties( &(CellProperties[0]) );
@@ -1721,8 +1721,8 @@ void CAdaptiveMesh::EnforceBoundaryConditions( void )
 	GhostCellProperties[0].rho_f[1] = CellProperties[1].rho_f[1];
 	GhostCellProperties[1].rho_f[1] = CellProperties[0].rho_f[1];
 #ifdef PONDEROMOTIVE
-	GhostCellProperties[0].rho_vp_f[1] = - CellProperties[1].rho_vp_f[1];
-	GhostCellProperties[1].rho_vp_f[1] = - CellProperties[0].rho_vp_f[1];
+	GhostCellProperties[0].rho_vvp_f[1] = - CellProperties[1].rho_vvp_f[1];
+	GhostCellProperties[1].rho_vvp_f[1] = - CellProperties[0].rho_vvp_f[1];
 #endif // PONDEROMOTIVE
 #endif // TIME_VARIABLE_ABUNDANCES
 
@@ -1758,8 +1758,8 @@ void CAdaptiveMesh::EnforceBoundaryConditions( void )
     fv[0] = CellProperties[0].rho_v[1] / CellProperties[0].rho[1];
     fv[1] = CellProperties[1].rho_v[1] / CellProperties[1].rho[1];
     #ifdef PONDEROMOTIVE
-    fv[0] += CellProperties[0].rho_vp_f[1] / CellProperties[0].rho_f[1];
-    fv[1] += CellProperties[1].rho_vp_f[1] / CellProperties[1].rho_f[1];
+    fv[0] += CellProperties[0].rho_vvp_f[1] / CellProperties[0].rho_f[1];
+    fv[1] += CellProperties[1].rho_vvp_f[1] / CellProperties[1].rho_f[1];
     #endif // PONDEROMOTIVE
     fdvds = ( fv[1] - fv[0] ) / fds;
     
@@ -1784,8 +1784,8 @@ void CAdaptiveMesh::EnforceBoundaryConditions( void )
     
     #ifdef TIME_VARIABLE_ABUNDANCES
     #ifdef PONDEROMOTIVE
-    GhostCellProperties[0].rho_vp_f[1] = CellProperties[1].rho_vp_f[1];
-    GhostCellProperties[1].rho_vp_f[1] = GhostCellProperties[0].rho_vp_f[1];
+    GhostCellProperties[0].rho_vvp_f[1] = CellProperties[1].rho_vvp_f[1];
+    GhostCellProperties[1].rho_vvp_f[1] = GhostCellProperties[0].rho_vvp_f[1];
     #endif // PONDEROMOTIVE
     #endif // TIME_VARIABLE_ABUNDANCES
 
@@ -1835,7 +1835,7 @@ void CAdaptiveMesh::EnforceBoundaryConditions( void )
 	CellProperties[1].rho_v[1] = 0.0;
 	#ifdef TIME_VARIABLE_ABUNDANCES 
     #ifdef PONDEROMOTIVE
-	CellProperties[1].rho_vp_f[1] = 0.0;
+	CellProperties[1].rho_vvp_f[1] = 0.0;
 	#endif // PONDEROMOTIVE
     #endif // TIME_VARIABLE_ABUNDANCES
     pActiveCell->UpdateCellProperties( &(CellProperties[1]) );
@@ -1845,7 +1845,7 @@ void CAdaptiveMesh::EnforceBoundaryConditions( void )
 	CellProperties[1].rho_v[1] = 0.0;
     	#ifdef TIME_VARIABLE_ABUNDANCES 
     #ifdef PONDEROMOTIVE
-	CellProperties[1].rho_vp_f[1] = 0.0;
+	CellProperties[1].rho_vvp_f[1] = 0.0;
 	#endif // PONDEROMOTIVE
     #endif // TIME_VARIABLE_ABUNDANCES
 	pActiveCell->UpdateCellProperties( &(CellProperties[1]) );

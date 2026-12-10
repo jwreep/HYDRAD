@@ -89,7 +89,7 @@ class CEquations {
 
 #ifdef TIME_VARIABLE_ABUNDANCES
 #ifdef PONDEROMOTIVE
-    double low_FIP_abundance;
+    double psi;    // the mass-weighted abundance of low-FIP elements
 #endif // TIME_VARIABLE_ABUNDANCES
 #endif // PONDEROMOTIVE
 

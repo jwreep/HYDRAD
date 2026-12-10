@@ -70,17 +70,17 @@ struct AdaptiveMeshCellProperties {
 #endif // NON_EQUILIBRIUM_RADIATION
 
 #ifdef TIME_VARIABLE_ABUNDANCES
-    double AF[3], dAFbydt;
-    double rho_f[3];
+    double AF[3];
+    double rho_f[3], drhofbydt;
     #ifdef PONDEROMOTIVE
         double elsasser_I[4]; // Elsasser variables I+, real and imaginary, I-, real and imaginary [cm/s]
         double dIbyds[4];      // Spatial gradient of the Elsasser I [1/s]
         double ponderomotive_a;  // Ponderomotive acceleration [cm/s^2]
         double v_p[3];              // Ponderomotive-induced velocity of low FIP elements [cm/s]
-        double dvpbydt;          // Time derivative of the ponderomotive-induced velocity [cm/s^2]
+        double drhofvvbydt;      // Time derivative of the momentum 
         double B[3];             // field strength [G]
         double v_A[3];           // Alfven speed [cm/s]
-        double rho_vp_f[3];
+        double rho_vvp_f[3];
         double nu_LF;              // The collisional frequency for the drag term
         double continuity_flux; // The continuity flux from the left cell edge, used for dealing with low-FIP shocks (Rusanov scheme)
         double momentum_flux;  // The momentum flux from the left cell edge, used for dealing with low-FIP shocks (Rusanov scheme)
