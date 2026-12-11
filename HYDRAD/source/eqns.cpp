@@ -6,7 +6,7 @@
 // *
 // * (c) Dr. Stephen J. Bradshaw
 // *
-// * Date last modified: 10/19/2026
+// * Date last modified: 02/11/2026
 // *
 // ****
 
@@ -736,7 +736,7 @@ double fBB_lu[6], fBB_ul[6], fBF[4], fFB[4], fColl_ex_lu[10], fColl_ex_ul[10], f
     	CellProperties.advection_delta_t = SAFETY_ADVECTION * ( CellProperties.cell_width / ( fabs( CellProperties.v[1] ) + CellProperties.Cs ) );
         #ifdef TIME_VARIABLE_ABUNDANCES
         #ifdef PONDEROMOTIVE
-        CellProperties.advection_delta_t = SAFETY_ADVECTION * ( CellProperties.cell_width / ( fabs( CellProperties.v_p[1] ) + fabs(CellProperties.v[1]) + CellProperties.Cs ) );
+        //CellProperties.advection_delta_t = SAFETY_ADVECTION * ( CellProperties.cell_width / ( fabs( CellProperties.v_p[1] ) + fabs(CellProperties.v[1]) + CellProperties.Cs ) );
         #endif // PONDEROMOTIVE
         #endif // TIME_VARIABLE_ABUNDANCES
 
@@ -1491,7 +1491,7 @@ int j;
 		CellProperties.advection_delta_t = SAFETY_ADVECTION * ( CellProperties.cell_width / ( fabs( CellProperties.v[1] ) + CellProperties.Cs ) );
         #ifdef TIME_VARIABLE_ABUNDANCES
         #ifdef PONDEROMOTIVE
-        CellProperties.advection_delta_t = SAFETY_ADVECTION * ( CellProperties.cell_width / ( fabs( CellProperties.v_p[1] ) + fabs(CellProperties.v[1]) + CellProperties.Cs ) );
+        //CellProperties.advection_delta_t = SAFETY_ADVECTION * ( CellProperties.cell_width / ( fabs( CellProperties.v_p[1] ) + fabs(CellProperties.v[1]) + CellProperties.Cs ) );
         #endif // PONDEROMOTIVE
         #endif // TIME_VARIABLE_ABUNDANCES
 
@@ -2274,98 +2274,61 @@ int j;
         // We therefore treat them separately here: their direction can be different from the bulk, for example
         // when v = +1 and v_p = -2 km/s.  This means we need to be careful about the flux!
 	    if( (CellProperties.v[0]+CellProperties.v_p[0]) > 0.0 )
-    {      
+    	{
 			// CALCULATE THE DENSITY
 	 
-        x[1] = FarLeftCellProperties.s[1];
-        x[2] = LeftCellProperties.s[1];
-        y[1] = FarLeftCellProperties.rho_f[1];
-        y[2] = LeftCellProperties.rho_f[1];
+	        x[1] = FarLeftCellProperties.s[1];
+			x[2] = LeftCellProperties.s[1];
+			y[1] = FarLeftCellProperties.rho_f[1];
+			y[2] = LeftCellProperties.rho_f[1];
 #ifdef USE_POLY_FIT_TO_MAGNETIC_FIELD
-            y[1] *= fCrossSection[0];
-            y[2] *= fCrossSection[1];
+			y[1] *= fCrossSection[0];
+			y[2] *= fCrossSection[1];
 #endif // USE_POLY_FIT_TO_MAGNETIC_FIELD
-        LinearFit( x, y, CellProperties.s[0], &Q1 );
+			LinearFit( x, y, CellProperties.s[0], &Q1 );
 
-        x[1] = LeftCellProperties.s[1];
-        x[2] = CellProperties.s[1];
-        y[1] = LeftCellProperties.rho_f[1];
-        y[2] = CellProperties.rho_f[1];
+			x[1] = LeftCellProperties.s[1];
+			x[2] = CellProperties.s[1];
+			y[1] = LeftCellProperties.rho_f[1];
+			y[2] = CellProperties.rho_f[1];
 #ifdef USE_POLY_FIT_TO_MAGNETIC_FIELD
 			y[1] *= fCrossSection[1];
 			y[2] *= fCrossSection[2];
 #endif // USE_POLY_FIT_TO_MAGNETIC_FIELD
-        LinearFit( x, y, CellProperties.s[0], &Q2 );
+			LinearFit( x, y, CellProperties.s[0], &Q2 );
 
-        Q3 = y[1];
+	        Q3 = y[1];
 
-        if( y[2] <= y[1] )
-        {
-            QT = max( Q1, Q2 );
-            if( Q3 < QT )
-                CellProperties.rho_f[0] = Q3;
-            else
-                CellProperties.rho_f[0] = QT;
-        }
-        else
-        {
-            QT = min( Q1, Q2 );
-            if( Q3 > QT )
-                CellProperties.rho_f[0] = Q3;
-            else
-                CellProperties.rho_f[0] = QT;
-        }
+			if( y[2] <= y[1] )
+			{
+		    	QT = max( Q1, Q2 );
+			    if( Q3 < QT )
+		    	    CellProperties.rho_f[0] = Q3;
+	    		else
+	        		CellProperties.rho_f[0] = QT;
+			}
+			else
+			{
+	    		QT = min( Q1, Q2 );
+		    	if( Q3 > QT )
+		        	CellProperties.rho_f[0] = Q3;
+	    		else
+	        		CellProperties.rho_f[0] = QT;
+			}
 	        
-        LeftCellProperties.rho_f[2] = CellProperties.rho_f[0];
-           
+			LeftCellProperties.rho_f[2] = CellProperties.rho_f[0];
+
             // CALCULATE THE MOMENTUM
-            
-        x[1] = FarLeftCellProperties.s[1];
-        x[2] = LeftCellProperties.s[1];
-			y[1] = FarLeftCellProperties.rho_vvp_f[1];
-			y[2] = LeftCellProperties.rho_vvp_f[1];
-#ifdef USE_POLY_FIT_TO_MAGNETIC_FIELD
-            y[1] *= fCrossSection[0];
-            y[2] *= fCrossSection[1];
-#endif // USE_POLY_FIT_TO_MAGNETIC_FIELD
-        LinearFit( x, y, CellProperties.s[0], &Q1 );
 
-        x[1] = LeftCellProperties.s[1];
-        x[2] = CellProperties.s[1];
-			y[1] = LeftCellProperties.rho_vvp_f[1];
-			y[2] = CellProperties.rho_vvp_f[1];
-#ifdef USE_POLY_FIT_TO_MAGNETIC_FIELD
-			y[1] *= fCrossSection[1];
-			y[2] *= fCrossSection[2];
-#endif // USE_POLY_FIT_TO_MAGNETIC_FIELD
-        LinearFit( x, y, CellProperties.s[0], &Q2 );
-
-        Q3 = y[1];
-
-        if( y[2] <= y[1] )
-        {
-            QT = max( Q1, Q2 );
-            if( Q3 < QT )
-	        		CellProperties.rho_vvp_f[0] = Q3;
-            else
-	        		CellProperties.rho_vvp_f[0] = QT;
-        }
-        else
-        {
-            QT = min( Q1, Q2 );
-            if( Q3 > QT )
-	        		CellProperties.rho_vvp_f[0] = Q3;
-            else
-	        		CellProperties.rho_vvp_f[0] = QT;
-        }
-	        
-			LeftCellProperties.rho_vvp_f[2] = CellProperties.rho_vvp_f[0];
+             // We simply calculate this directly.  
+             CellProperties.rho_vvp_f[0] = CellProperties.rho_f[0] * (CellProperties.v[0] + CellProperties.v_p[0]);
+             LeftCellProperties.rho_vvp_f[2] = CellProperties.rho_vvp_f[0];
         }
         else
         {
 			// CALCULATE THE DENSITY
-                         
-	        x[1] = CellProperties.s[1];
+	        
+              x[1] = CellProperties.s[1];
 			x[2] = RightCellProperties.s[1];
 			y[1] = CellProperties.rho_f[1];
 			y[2] = RightCellProperties.rho_f[1];
@@ -2406,55 +2369,18 @@ int j;
 			}
 
 			LeftCellProperties.rho_f[2] = CellProperties.rho_f[0];
-        
+
             // CALCULATE THE MOMENTUM
-	        
-	        x[1] = CellProperties.s[1];
-			x[2] = RightCellProperties.s[1];
-			y[1] = CellProperties.rho_vvp_f[1];
-			y[2] = RightCellProperties.rho_vvp_f[1];
-#ifdef USE_POLY_FIT_TO_MAGNETIC_FIELD
-			y[1] *= fCrossSection[2];
-			y[2] *= fCrossSection[3];
-#endif // USE_POLY_FIT_TO_MAGNETIC_FIELD
-			LinearFit( x, y, CellProperties.s[0], &Q1 );
-
-			x[1] = LeftCellProperties.s[1];
-			x[2] = CellProperties.s[1];
-			y[1] = LeftCellProperties.rho_vvp_f[1];
-			y[2] = CellProperties.rho_vvp_f[1];
-#ifdef USE_POLY_FIT_TO_MAGNETIC_FIELD
-			y[1] *= fCrossSection[1];
-			y[2] *= fCrossSection[2];
-#endif // USE_POLY_FIT_TO_MAGNETIC_FIELD
-			LinearFit( x, y, CellProperties.s[0], &Q2 );
-
-	        Q3 = y[2];
-
-			// Note: The flow is in the opposite direction and so the conditional is switched
-			if( y[1] <= y[2] )
-			{
-    	        QT = max( Q1, Q2 );
-	    		if( Q3 < QT )
-	        		CellProperties.rho_vvp_f[0] = Q3;
-	    		else
-	        		CellProperties.rho_vvp_f[0] = QT;
-			}
-			else
-			{
-	    		QT = min( Q1, Q2 );
-		    	if( Q3 > QT )
-	        		CellProperties.rho_vvp_f[0] = Q3;
-	    		else
-	        		CellProperties.rho_vvp_f[0] = QT;
-			}
-
-			LeftCellProperties.rho_vvp_f[2] = CellProperties.rho_vvp_f[0];
-			}
             
+             // We simply calculate this directly.  
+            CellProperties.rho_vvp_f[0] = CellProperties.rho_f[0] * (CellProperties.v[0] + CellProperties.v_p[0]);
+            LeftCellProperties.rho_vvp_f[2] = CellProperties.rho_vvp_f[0];
+
+        }
+
 #endif // PONDEROMOTIVE
 #endif // TIME_VARIABLE_ABUNDANCES
-                         
+
 
 // *****************************************************************************
 // *    THERMAL FLUX TRANSPORT ALGORITHM                                       *
@@ -2935,49 +2861,14 @@ int j;
             for( j=0; j<=3; j++)
                 CellProperties.ponderomotive_a += 0.25 * (CellProperties.elsasser_I[j] * CellProperties.dIbyds[j]);
         }
-                    
-        //if( (current_time > 100.0) )
-        //    CellProperties.ponderomotive_a = 0.0;
-            
-    
-        // Calculate the time derivative of the low FIP momentum equation:
-        
-        // 1. Flux terms:
-        
-        LowerValue = CellProperties.rho_vvp_f[0];
-        UpperValue = CellProperties.rho_vvp_f[2];
-
-        // Calculate the time derivative of the (abundance factor * rho)
-        // If we have a ponderomotive acceleration, add in the low FIP velocity
-        #ifdef USE_POLY_FIT_TO_MAGNETIC_FIELD
-            CellProperties.drhofbydt = - ( UpperValue - LowerValue ) / fCellVolume;
-        #else // USE_POLY_FIT_TO_MAGNETIC_FIELD
-            CellProperties.drhofbydt = - ( UpperValue - LowerValue ) / CellProperties.cell_width;
-        #endif // USE_POLY_FIT_TO_MAGNETIC_FIELD
-            
-            
-        LowerValue = CellProperties.rho_vvp_f[0] * (CellProperties.v_p[0] + CellProperties.v[0]);
-        UpperValue = CellProperties.rho_vvp_f[2] * (CellProperties.v_p[2] + CellProperties.v[2]);
-
-        #ifdef USE_POLY_FIT_TO_MAGNETIC_FIELD
-            CellProperties.drhofvvbydt = - ( UpperValue - LowerValue ) / fCellVolume;
-        #else // USE_POLY_FIT_TO_MAGNETIC_FIELD
-            CellProperties.drhofvvbydt = - ( UpperValue - LowerValue ) / CellProperties.cell_width;
-        #endif // USE_POLY_FIT_TO_MAGNETIC_FIELD
-        
-        // 2. Source terms for gravity and ponderomotive acceleration:
-        CellProperties.drhofvvbydt -= CellProperties.rho_f[1] * 
-                            (-1*CalculateGravity(CellProperties.s[1]/Params.L) - CellProperties.ponderomotive_a);
-                
-        // 3. Pressure term -- 
-            // 1/34.86 is the ratio of psi = sum_x (m_x/m_H) * A_x divided by xi = sum_x A_x
-        LowerValue = (CellProperties.rho_f[0]/CellProperties.rho[0]) * CellProperties.P[0][HYDROGEN];
-        UpperValue = (CellProperties.rho_f[2]/CellProperties.rho[2]) * CellProperties.P[2][HYDROGEN];
-        CellProperties.drhofvvbydt -= (1.0/34.86) * (UpperValue-LowerValue)/CellProperties.cell_width;
-    
-        // 4.  Collision term -- 
+             
+        // Low-FIP Momentum calculation
+       
+        // 1.  Collision term -- 
             // This uses a semi-implicit method, but we need to calculate the collision frequencies in any case
             // So there's no CellProperties.drhofvvbydt += line, because this is used in the time stepper only
+            // We start with this because it also is used to clamp v_p = 0 when the collision frequency is incredibly high,
+            // preventing sawtooth behaviors in the deep chromosphere.
             
         // Calculate the collision frequencies between low FIP metals (m) and hydrogen (H I and H II),
         // as well as between metals and helium (He I, He II, He III)
@@ -3109,12 +3000,58 @@ int j;
         nu_m_HII *= (1.09655e-13) * (1.0-CellProperties.HI) * CellProperties.n[HYDROGEN] / pow(CellProperties.T[HYDROGEN], 1.5);
         nu_m_HeII *= (1.09655e-13) * (fHeliumAbundance * pHeliumIonFrac[1]) * CellProperties.n[HYDROGEN] / pow(CellProperties.T[HYDROGEN], 1.5);
         nu_m_HeIII *= (4.0*1.09655e-13) * (fHeliumAbundance * pHeliumIonFrac[2]) * CellProperties.n[HYDROGEN] / pow(CellProperties.T[HYDROGEN], 1.5);
-                
+               
         // Collisions are treated with a semi-implicit method in the time stepping algorithm below.  The effective collision frequency
         // can be above 10^10/s in the lower chromosphere, which would necessitate a timestep of 1e-10 or less to explicitly update.  
         // So, we only calculate the frequency here, and use it in the time stepper later!
         CellProperties.nu_LF = (nu_m_HI + nu_m_HII + nu_m_HeI + nu_m_HeII + nu_m_HeIII) / psi;
+    
+        if( CellProperties.nu_LF * (*delta_t) > 100.0 ) 
+        {   // In the extreme collisional regime, force v_p = 0 to prevent sawtoothing from ~ cm/s flows
+            CellProperties.v_p[0] = 0.0;
+            CellProperties.v_p[1] = 0.0; 
+            CellProperties.v_p[2] = 0.0;
+            CellProperties.rho_vvp_f[0] = CellProperties.rho_f[0] * CellProperties.v[0];
+            CellProperties.rho_vvp_f[1] = CellProperties.rho_f[1] * CellProperties.v[1];
+            CellProperties.rho_vvp_f[2] = CellProperties.rho_f[2] * CellProperties.v[2];
+        }
+    
+        // Calculate the time derivative of the low FIP momentum equation:
         
+        // 2. Flux terms:
+        
+        LowerValue = CellProperties.rho_vvp_f[0];
+        UpperValue = CellProperties.rho_vvp_f[2];
+
+        // Calculate the time derivative of the (abundance factor * rho)
+        // If we have a ponderomotive acceleration, add in the low FIP velocity
+        #ifdef USE_POLY_FIT_TO_MAGNETIC_FIELD
+            CellProperties.drhofbydt = - ( UpperValue - LowerValue ) / fCellVolume;
+        #else // USE_POLY_FIT_TO_MAGNETIC_FIELD
+            CellProperties.drhofbydt = - ( UpperValue - LowerValue ) / CellProperties.cell_width;
+        #endif // USE_POLY_FIT_TO_MAGNETIC_FIELD
+            
+            
+        LowerValue = CellProperties.rho_vvp_f[0] * (CellProperties.v_p[0] + CellProperties.v[0]);
+        UpperValue = CellProperties.rho_vvp_f[2] * (CellProperties.v_p[2] + CellProperties.v[2]);
+
+        #ifdef USE_POLY_FIT_TO_MAGNETIC_FIELD
+            CellProperties.drhofvvbydt = - ( UpperValue - LowerValue ) / fCellVolume;
+        #else // USE_POLY_FIT_TO_MAGNETIC_FIELD
+            CellProperties.drhofvvbydt = - ( UpperValue - LowerValue ) / CellProperties.cell_width;
+        #endif // USE_POLY_FIT_TO_MAGNETIC_FIELD
+        
+        // 3. Source terms for gravity and ponderomotive acceleration:
+        CellProperties.drhofvvbydt -= CellProperties.rho_f[1] * 
+                            (-1*CalculateGravity(CellProperties.s[1]/Params.L) - CellProperties.ponderomotive_a);
+                
+        // 4. Pressure term -- 
+            // 1/34.86 is the ratio of psi = sum_x (m_x/m_H) * A_x divided by xi = sum_x A_x
+        LowerValue = (CellProperties.rho_f[0]/CellProperties.rho[0]) * CellProperties.P[0][HYDROGEN];
+        UpperValue = (CellProperties.rho_f[2]/CellProperties.rho[2]) * CellProperties.P[2][HYDROGEN];
+        CellProperties.drhofvvbydt -= (1.0/34.86) * (UpperValue-LowerValue)/CellProperties.cell_width;
+            
+             
         // Thermal force and electric field
         // 5. Electric field pressure -- 
             // mu = 1.298 is the weighting of the average mass
@@ -3131,10 +3068,10 @@ int j;
         LowerValue = CellProperties.T[ELECTRON];
         UpperValue = CellProperties.T[ELECTRON];
         CellProperties.drhofvvbydt += 0.71 * BOLTZMANN_CONSTANT * CellProperties.rho_f[1] * (Z2_LF - Z_LF) / (1.298*PROTON_MASS) * ((UpperValue-LowerValue)/CellProperties.cell_width);
-        
+                
         // Numerical viscosity is ALWAYS included in the low-FIP equation for stability.  
-        // This calculation uses the cell boundary mass density from the advection algorithm and the velocity gradient across 
-        // the boundary from the viscosity algorithm.
+            // This calculation uses the cell boundary mass density from the advection algorithm and the velocity gradient across 
+            // the boundary from the viscosity algorithm.
         
         double ramp = 5.0;
 
@@ -3142,7 +3079,7 @@ int j;
                         ( 2.0 * RELATIVE_VISCOUS_TIME_SCALE * ( CellProperties.advection_delta_t / SAFETY_ADVECTION ) );
         
         grad_threshold = CellProperties.Cs / CellProperties.cell_width;
-        
+    
         grad_vp = (CellProperties.v_p[1]+CellProperties.v[1] - CellProperties.v_p[0]-CellProperties.v[0]) / CellProperties.cell_width;
         
         mu_local = mu_base;
@@ -3597,10 +3534,9 @@ void CEquations::GetSmallestTimeScale( double *delta_t, int iFirstStep )
 {
 if( !iFirstStep )
 	return;
-
+	
 PCELL pNextActiveCell;
 CELLPROPERTIES CellProperties;
-double flocalTimeScale;
 int j;
 
 	*delta_t = Params.Duration;
@@ -3612,35 +3548,34 @@ int j;
     	pActiveCell = pNextActiveCell;
     	pActiveCell->GetCellProperties( &CellProperties );
 
-		flocalTimeScale = 0.0;
-
 	    // Advection timescale
-		flocalTimeScale += 1.0 / CellProperties.advection_delta_t;
+    	if( CellProperties.advection_delta_t < *delta_t )
+			*delta_t = CellProperties.advection_delta_t;
 
 	    // Thermal conduction timescale
     	for( j=0; j<SPECIES; j++ )
     	{
-			flocalTimeScale += 1.0 / CellProperties.conduction_delta_t[j];
+			if( CellProperties.conduction_delta_t[j] < *delta_t )
+            	*delta_t = CellProperties.conduction_delta_t[j];
     	}
 
 	    // Viscous timescale
-		flocalTimeScale += 1.0 / CellProperties.viscosity_delta_t;
+    	if( CellProperties.viscosity_delta_t < *delta_t )
+			*delta_t = CellProperties.viscosity_delta_t;
 
 	    // Collisional timescale
-		if( CellProperties.collision_delta_t >= MINIMUM_COLLISIONAL_COUPLING_TIME_SCALE )
-			flocalTimeScale += 1.0 / CellProperties.collision_delta_t;
+    	if( CellProperties.collision_delta_t >= MINIMUM_COLLISIONAL_COUPLING_TIME_SCALE && CellProperties.collision_delta_t < *delta_t )
+        	*delta_t = CellProperties.collision_delta_t;
 
-		// Radiation timescale
-		flocalTimeScale += 1.0 / CellProperties.radiation_delta_t;
+	    // Radiation timescale
+    	if( CellProperties.radiation_delta_t < *delta_t )
+			*delta_t = CellProperties.radiation_delta_t;
 
 #ifdef NON_EQUILIBRIUM_RADIATION
 	    // Ionisation and recombination timescale
-		flocalTimeScale += 1.0 / CellProperties.atomic_delta_t;
+    	if( CellProperties.atomic_delta_t < *delta_t )
+        	*delta_t = CellProperties.atomic_delta_t;
 #endif // NON_EQUILIBRIUM_RADIATION
-
-		flocalTimeScale = 1.0 / flocalTimeScale;
-		if( flocalTimeScale < *delta_t )
-			*delta_t = flocalTimeScale;
 
 	    pNextActiveCell = pActiveCell->pGetPointer( RIGHT );
 	}
@@ -3754,13 +3689,13 @@ int j;
 
     //if( (pCellProperties->nu_LF > 0.0) && (pCellProperties->nu_LF * delta_t > 1e1) )
     if( (pCellProperties->nu_LF > 0.0) )
-    {   
+    {  
         // The collision frequency can be much larger than 1/dt, so we use a semi-implicit method for the collisional term
         //pCellProperties->rho_vvp_f[1] = BottomCellProperties.rho_vvp_f[1] * exp(-delta_t * pCellProperties->nu_LF) 
         //                                + (1.0 - exp(-delta_t * pCellProperties->nu_LF)) * (pCellProperties->drhofvvbydt / pCellProperties->nu_LF);
         pCellProperties->rho_vvp_f[1] = BottomCellProperties.rho_vvp_f[1] * exp(-delta_t * pCellProperties->nu_LF) 
                                         + (1.0 - exp(-delta_t * pCellProperties->nu_LF)) * (BottomCellProperties.rho_f[1] * BottomCellProperties.v[1] + pCellProperties->drhofvvbydt / pCellProperties->nu_LF);
-            }
+    }
     else
     {
         // No collisional damping, just explicit update
