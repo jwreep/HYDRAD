@@ -1694,18 +1694,17 @@ double T[3][SPECIES], gradT, n[SPECIES], P, v[2], gradv, Kappa_B, Fc_max;
 #ifdef TIME_VARIABLE_ABUNDANCES
 #ifdef PONDEROMOTIVE
     // Quantities used to calculate the ponderomotive acceleration
-double H_D, H_A, v_sum, v_diff, drhobyds, dvAbyds;
+double v_sum, v_diff;
 double dlnrho_ds, dlnvA_ds;
 bool boundary_cell;
 double f[4], k1[4], k2[4], k3[4], k4[4], step;
 
 // For the momentum equation
 double fSum_neutral, fSum_HII, fSum_HeII, fSum_HeIII;
-double Z_LF, Z2_LF;
+double Z_LF, Z2_LF, interpolated_ne;
 double fAbundance, fMass, fFIP, fHeliumAbundance;
 double nu_m_HI, nu_m_HII, nu_m_HeI, nu_m_HeII, nu_m_HeIII, fZ_m;
 double grad_vp, mu_local, mu_base, grad_threshold; // Numerical viscosity variables
-double grad_left, grad_right, curvature, scale_grad, scale_curv;
 double fIonFrac[31];
 double pHeliumIonFrac[3];
 int *pAtomicNumbers;
@@ -3155,20 +3154,34 @@ int j;
              
         // Thermal force and electric field
         // 5. Electric field pressure -- 
-            // mu = 1.298 is the weighting of the average mass
+            // 7.9556e-5 = xi / mu  (Asplund 2021)
         LowerValue = CellProperties.P[0][ELECTRON];
         UpperValue = CellProperties.P[2][ELECTRON];
-        CellProperties.drhofvvbydt -= CellProperties.rho_f[1] * Z_LF / (1.328*PROTON_MASS*CellProperties.n[ELECTRON]) * ((UpperValue-LowerValue)/CellProperties.cell_width);
+        CellProperties.drhofvvbydt -= 7.9556e-5 * CellProperties.rho_f[1] * Z_LF / (PROTON_MASS * CellProperties.n[ELECTRON]) * ((UpperValue-LowerValue)/CellProperties.cell_width);
         
         // 6. Ion thermal force --
-        LowerValue = CellProperties.T[HYDROGEN];
-        UpperValue = CellProperties.T[HYDROGEN];
-        CellProperties.drhofvvbydt += 2.65 * BOLTZMANN_CONSTANT * CellProperties.rho_f[1] * Z2_LF / (1.328*PROTON_MASS) * ((UpperValue-LowerValue)/CellProperties.cell_width);
+            // T[HYDROGEN] is only defined in cell center, so we use P_H and rho to reconstruct it
+        LowerValue = AVERAGE_PARTICLE_MASS * CellProperties.P[0][HYDROGEN] / (BOLTZMANN_CONSTANT * CellProperties.rho[0]);
+        UpperValue = AVERAGE_PARTICLE_MASS * CellProperties.P[2][HYDROGEN] / (BOLTZMANN_CONSTANT * CellProperties.rho[2]);
+        CellProperties.drhofvvbydt += 7.9556e-5 * 2.65 * BOLTZMANN_CONSTANT * CellProperties.rho_f[1] * Z2_LF / (PROTON_MASS) * ((UpperValue-LowerValue)/CellProperties.cell_width);
         
         // 7. Electron thermal force --
-        LowerValue = CellProperties.T[ELECTRON];
-        UpperValue = CellProperties.T[ELECTRON];
-        CellProperties.drhofvvbydt += 0.71 * BOLTZMANN_CONSTANT * CellProperties.rho_f[1] * (Z2_LF - Z_LF) / (1.328*PROTON_MASS) * ((UpperValue-LowerValue)/CellProperties.cell_width);
+            // T[ELECTRON] is only defined in cell center, so we use P_e and interpolate n_e at cell faces to reconstruct it
+        x[1] = LeftCellProperties.s[1];
+        x[2] = CellProperties.s[1];
+        y[1] = LeftCellProperties.n[ELECTRON];
+        y[2] = CellProperties.n[ELECTRON];
+        LinearFit( x, y, CellProperties.s[0], &(interpolated_ne) );
+        LowerValue = CellProperties.P[0][ELECTRON] / (BOLTZMANN_CONSTANT * interpolated_ne);
+        
+        x[1] = CellProperties.s[1];
+        x[2] = RightCellProperties.s[1];
+        y[1] = CellProperties.n[ELECTRON];
+        y[2] = RightCellProperties.n[ELECTRON];
+        LinearFit( x, y, CellProperties.s[2], &(interpolated_ne) );
+        UpperValue = CellProperties.P[2][ELECTRON] / (BOLTZMANN_CONSTANT * interpolated_ne);
+        
+        CellProperties.drhofvvbydt += 7.9556e-5 * 0.71 * BOLTZMANN_CONSTANT * CellProperties.rho_f[1] * (Z2_LF - Z_LF) / (PROTON_MASS) * ((UpperValue-LowerValue)/CellProperties.cell_width);
                 
         // Numerical viscosity is ALWAYS included in the low-FIP equation for stability.  
             // This calculation uses the cell boundary mass density from the advection algorithm and the velocity gradient across 
