@@ -1698,6 +1698,9 @@ double v_sum, v_diff;
 double dlnrho_ds, dlnvA_ds;
 bool boundary_cell;
 double f[4], k1[4], k2[4], k3[4], k4[4], step;
+double v_eff, v_eff_n;
+double v_max, v_max_n;
+
 
 // For the momentum equation
 double fSum_neutral, fSum_HII, fSum_HeII, fSum_HeIII;
@@ -2697,6 +2700,10 @@ int j;
 // *****************************************************************************
 #ifdef TIME_VARIABLE_ABUNDANCES
 #ifdef PONDEROMOTIVE
+    // Solves the Elsasser variables to calculate the ponderomotive acceleration, following
+    // Laming 2015, LRSP
+
+    // Left leg of the loop
     boundary_cell = true;
 
 	pNextActiveCell = pStartOfCurrentRow->pGetPointer( RIGHT )->pGetPointer( RIGHT );
@@ -2705,10 +2712,12 @@ int j;
         pActiveCell = pNextActiveCell;
         pActiveCell->GetCellProperties( &CellProperties );
         
-        if( boundary_cell && CellProperties.s[1] > INJECTION_HEIGHT )
+        if( boundary_cell && CellProperties.s[1] >= INJECTION_HEIGHT )
         {
-            CellProperties.elsasser_I[0] = WAVE_AMPLITUDE;
-            for( j=1; j<=3; j++ ) CellProperties.elsasser_I[j] = 0.0;
+            CellProperties.elsasser_I[1] = WAVE_AMPLITUDE;
+            CellProperties.elsasser_I[0] = 0.0;
+            CellProperties.elsasser_I[2] = 0.0;
+            CellProperties.elsasser_I[3] = 0.0;
             boundary_cell = false;
         }
         
@@ -2718,12 +2727,6 @@ int j;
         pLeftCell = pActiveCell->pGetPointer( LEFT );
         pLeftCell->GetCellProperties( &LeftCellProperties );
 
-        dlnrho_ds = (CellProperties.rho[2] - CellProperties.rho[0]) / (CellProperties.cell_width * CellProperties.rho[1]);
-        dlnvA_ds  = (CellProperties.v_A[2] - CellProperties.v_A[0]) / (CellProperties.cell_width * CellProperties.v_A[1]);
-
-        v_sum  = CellProperties.v[1] + CellProperties.v_A[1];
-        v_diff = CellProperties.v[1] - CellProperties.v_A[1];
-
         CellProperties.ponderomotive_a = 0.0;
 
         if( LeftCellProperties.s[1] >= INJECTION_HEIGHT )
@@ -2731,13 +2734,44 @@ int j;
             // RK4 integration.  The forward Euler was causing spikes in v_p at the TR
             step = 0.5 * (LeftCellProperties.cell_width + CellProperties.cell_width);
 
+            // With strong heating, v -> v_A on occasion, which is an issue for v_diff since we divide by v_diff in a few spots.  
+            // This bit limits the bulk v that we use to calculate the ponderomotive acceleration -- which is an ad hoc fix.
+            // The correct treatment is likely to drop the I(s,t) = I(s) exp(-i w t) assumption for the Elsasser variables and 
+            // solve the time-dependent PDE.  
+            v_max = 0.5*fabs(CellProperties.v_A[1]);
+            v_max_n = 0.5*fabs(LeftCellProperties.v_A[1]);
+            v_eff = CellProperties.v[1];
+            v_eff_n = LeftCellProperties.v[1];
+            if( v_eff > v_max ) v_eff = v_max;
+            if( v_eff < -v_max ) v_eff = - v_max;
+            if( v_eff_n > v_max_n) v_eff_n = v_max_n;
+            if( v_eff_n < -v_max_n) v_eff_n = -v_max_n;
+
             for( j=0; j<=3; j++ ) f[j] = LeftCellProperties.elsasser_I[j];
+            
+            dlnrho_ds = (LeftCellProperties.rho[2] - LeftCellProperties.rho[0]) / (LeftCellProperties.cell_width * LeftCellProperties.rho[1]);
+            dlnvA_ds  = (LeftCellProperties.v_A[2] - LeftCellProperties.v_A[0]) / (LeftCellProperties.cell_width * LeftCellProperties.v_A[1]);
+            //v_sum  = LeftCellProperties.v[1] + LeftCellProperties.v_A[1];
+            //v_diff = LeftCellProperties.v[1] - LeftCellProperties.v_A[1];
+            v_sum = v_eff_n + LeftCellProperties.v_A[1];
+            v_diff = v_eff_n - LeftCellProperties.v_A[1];
+
             k1[0] = (v_sum  * (0.25 * f[0] * dlnrho_ds + 0.5 * f[1] * dlnvA_ds) + WAVE_FREQUENCY * f[2]) / v_diff;
             k1[1] = (v_diff * (0.25 * f[1] * dlnrho_ds + 0.5 * f[0] * dlnvA_ds) + WAVE_FREQUENCY * f[3]) / v_sum;
             k1[2] = (v_sum  * (0.25 * f[2] * dlnrho_ds + 0.5 * f[3] * dlnvA_ds) - WAVE_FREQUENCY * f[0]) / v_diff;
             k1[3] = (v_diff * (0.25 * f[3] * dlnrho_ds + 0.5 * f[2] * dlnvA_ds) - WAVE_FREQUENCY * f[1]) / v_sum;
 
             for( j=0; j<=3; j++ ) f[j] = LeftCellProperties.elsasser_I[j] + 0.5 * step * k1[j];
+            
+            dlnrho_ds = 0.5 * ((LeftCellProperties.rho[2] - LeftCellProperties.rho[0]) / (LeftCellProperties.cell_width * LeftCellProperties.rho[1]) + 
+                                (CellProperties.rho[2] - CellProperties.rho[0]) / (CellProperties.cell_width * CellProperties.rho[1]));
+            dlnvA_ds  = 0.5 * ((LeftCellProperties.v_A[2] - LeftCellProperties.v_A[0]) / (LeftCellProperties.cell_width * LeftCellProperties.v_A[1]) +
+                                (CellProperties.v_A[2] - CellProperties.v_A[0]) / (CellProperties.cell_width * CellProperties.v_A[1]));
+            //v_sum  = 0.5 * (LeftCellProperties.v[1] + LeftCellProperties.v_A[1] + CellProperties.v[1] + CellProperties.v_A[1]);
+            //v_diff = 0.5 * (LeftCellProperties.v[1] - LeftCellProperties.v_A[1] + CellProperties.v[1] - CellProperties.v_A[1]);
+            v_sum  = 0.5 * (v_eff_n + LeftCellProperties.v_A[1] + v_eff + CellProperties.v_A[1]);
+            v_diff = 0.5 * (v_eff_n - LeftCellProperties.v_A[1] + v_eff - CellProperties.v_A[1]);
+
             k2[0] = (v_sum  * (0.25 * f[0] * dlnrho_ds + 0.5 * f[1] * dlnvA_ds) + WAVE_FREQUENCY * f[2]) / v_diff;
             k2[1] = (v_diff * (0.25 * f[1] * dlnrho_ds + 0.5 * f[0] * dlnvA_ds) + WAVE_FREQUENCY * f[3]) / v_sum;
             k2[2] = (v_sum  * (0.25 * f[2] * dlnrho_ds + 0.5 * f[3] * dlnvA_ds) - WAVE_FREQUENCY * f[0]) / v_diff;
@@ -2750,6 +2784,14 @@ int j;
             k3[3] = (v_diff * (0.25 * f[3] * dlnrho_ds + 0.5 * f[2] * dlnvA_ds) - WAVE_FREQUENCY * f[1]) / v_sum;
 
             for( j=0; j<=3; j++ ) f[j] = LeftCellProperties.elsasser_I[j] + step * k3[j];
+            
+            dlnrho_ds = (CellProperties.rho[2] - CellProperties.rho[0]) / (CellProperties.cell_width * CellProperties.rho[1]);
+            dlnvA_ds  = (CellProperties.v_A[2] - CellProperties.v_A[0]) / (CellProperties.cell_width * CellProperties.v_A[1]);
+            //v_sum  = CellProperties.v[1] + CellProperties.v_A[1];
+            //v_diff = CellProperties.v[1] - CellProperties.v_A[1];
+            v_sum  = v_eff + CellProperties.v_A[1];
+            v_diff = v_eff - CellProperties.v_A[1];
+
             k4[0] = (v_sum  * (0.25 * f[0] * dlnrho_ds + 0.5 * f[1] * dlnvA_ds) + WAVE_FREQUENCY * f[2]) / v_diff;
             k4[1] = (v_diff * (0.25 * f[1] * dlnrho_ds + 0.5 * f[0] * dlnvA_ds) + WAVE_FREQUENCY * f[3]) / v_sum;
             k4[2] = (v_sum  * (0.25 * f[2] * dlnrho_ds + 0.5 * f[3] * dlnvA_ds) - WAVE_FREQUENCY * f[0]) / v_diff;
@@ -2757,21 +2799,23 @@ int j;
 
             for( j=0; j<=3; j++ )
                 CellProperties.elsasser_I[j] = LeftCellProperties.elsasser_I[j] + (step / 6.0) * (k1[j] + 2.0 * k2[j] + 2.0 * k3[j] + k4[j]);
+
+            CellProperties.dIbyds[0] = (v_sum  * (0.25 * CellProperties.elsasser_I[0] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[1] * dlnvA_ds) + WAVE_FREQUENCY * CellProperties.elsasser_I[2]) / v_diff;
+            CellProperties.dIbyds[1] = (v_diff * (0.25 * CellProperties.elsasser_I[1] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[0] * dlnvA_ds) + WAVE_FREQUENCY * CellProperties.elsasser_I[3]) / v_sum;
+            CellProperties.dIbyds[2] = (v_sum  * (0.25 * CellProperties.elsasser_I[2] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[3] * dlnvA_ds) - WAVE_FREQUENCY * CellProperties.elsasser_I[0]) / v_diff;
+            CellProperties.dIbyds[3] = (v_diff * (0.25 * CellProperties.elsasser_I[3] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[2] * dlnvA_ds) - WAVE_FREQUENCY * CellProperties.elsasser_I[1]) / v_sum;
+
+            for( j=0; j<=3; j++ )
+                CellProperties.ponderomotive_a += 0.25 * (CellProperties.elsasser_I[j] * CellProperties.dIbyds[j]);
         }
-
-        CellProperties.dIbyds[0] = (v_sum  * (0.25 * CellProperties.elsasser_I[0] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[1] * dlnvA_ds) + WAVE_FREQUENCY * CellProperties.elsasser_I[2]) / v_diff;
-        CellProperties.dIbyds[1] = (v_diff * (0.25 * CellProperties.elsasser_I[1] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[0] * dlnvA_ds) + WAVE_FREQUENCY * CellProperties.elsasser_I[3]) / v_sum;
-        CellProperties.dIbyds[2] = (v_sum  * (0.25 * CellProperties.elsasser_I[2] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[3] * dlnvA_ds) - WAVE_FREQUENCY * CellProperties.elsasser_I[0]) / v_diff;
-        CellProperties.dIbyds[3] = (v_diff * (0.25 * CellProperties.elsasser_I[3] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[2] * dlnvA_ds) - WAVE_FREQUENCY * CellProperties.elsasser_I[1]) / v_sum;
-
-        for( j=0; j<=3; j++ )
-            CellProperties.ponderomotive_a += 0.25 * (CellProperties.elsasser_I[j] * CellProperties.dIbyds[j]);
-
+        
         pActiveCell->UpdateCellProperties( &CellProperties );
 
         pNextActiveCell = pActiveCell->pGetPointer( RIGHT );
     }
     
+    
+    // Right leg of the loop
     boundary_cell = true;
     pNextActiveCell = pEndOfCurrentRow->pGetPointer( LEFT )->pGetPointer( LEFT );
 	while( pNextActiveCell->pGetPointer( LEFT )->pGetPointer( LEFT ) )
@@ -2779,7 +2823,7 @@ int j;
         pActiveCell = pNextActiveCell;
         pActiveCell->GetCellProperties( &CellProperties );
         
-        if( boundary_cell && CellProperties.s[1] < (Params.L - INJECTION_HEIGHT) )
+        if( boundary_cell && CellProperties.s[1] <= (Params.L - INJECTION_HEIGHT) )
         {
             CellProperties.elsasser_I[0] = WAVE_AMPLITUDE;
             for( j=1; j<=3; j++ ) CellProperties.elsasser_I[j] = 0.0;
@@ -2792,26 +2836,51 @@ int j;
         pRightCell = pActiveCell->pGetPointer( RIGHT );
         pRightCell->GetCellProperties( &RightCellProperties );
 
-        dlnrho_ds = (CellProperties.rho[2] - CellProperties.rho[0]) / (CellProperties.cell_width * CellProperties.rho[1]);
-        dlnvA_ds  = (CellProperties.v_A[2] - CellProperties.v_A[0]) / (CellProperties.cell_width * CellProperties.v_A[1]);
-
-        v_sum  = CellProperties.v[1] + CellProperties.v_A[1];
-        v_diff = CellProperties.v[1] - CellProperties.v_A[1];
-
         CellProperties.ponderomotive_a = 0.0;
 
-        if( RightCellProperties.s[1] < (Params.L - INJECTION_HEIGHT) )
+        if( RightCellProperties.s[1] <= (Params.L - INJECTION_HEIGHT) )
         {
             // RK4 integration.  The forward Euler was causing spikes in v_p at the TR
             step = -0.5 * (RightCellProperties.cell_width + CellProperties.cell_width);
+            
+            // With strong heating, v -> v_A on occasion, which is an issue for v_diff since we divide by v_diff in a few spots.  
+            // This bit limits the bulk v that we use to calculate the ponderomotive acceleration -- which is an ad hoc fix.
+            // The correct treatment is likely to drop the I(s,t) = I(s) exp(-i w t) assumption for the Elsasser variables and 
+            // solve the time-dependent PDE.  
+            v_max = 0.5*fabs(CellProperties.v_A[1]);
+            v_max_n = 0.5*fabs(RightCellProperties.v_A[1]);
+            v_eff = CellProperties.v[1];
+            v_eff_n = RightCellProperties.v[1];
+            if( v_eff > v_max ) v_eff = v_max;
+            if( v_eff < -v_max ) v_eff = - v_max;
+            if( v_eff_n > v_max_n) v_eff_n = v_max_n;
+            if( v_eff_n < -v_max_n) v_eff_n = -v_max_n;
 
             for( j=0; j<=3; j++ ) f[j] = RightCellProperties.elsasser_I[j];
+
+            dlnrho_ds = (RightCellProperties.rho[2] - RightCellProperties.rho[0]) / (RightCellProperties.cell_width * RightCellProperties.rho[1]);
+            dlnvA_ds  = (RightCellProperties.v_A[2] - RightCellProperties.v_A[0]) / (RightCellProperties.cell_width * RightCellProperties.v_A[1]);
+            //v_sum  = RightCellProperties.v[1] + RightCellProperties.v_A[1];
+            //v_diff = RightCellProperties.v[1] - RightCellProperties.v_A[1];
+            v_sum = v_eff_n + RightCellProperties.v_A[1];
+            v_diff = v_eff_n - RightCellProperties.v_A[1];
+
             k1[0] = (v_sum  * (0.25 * f[0] * dlnrho_ds + 0.5 * f[1] * dlnvA_ds) + WAVE_FREQUENCY * f[2]) / v_diff;
             k1[1] = (v_diff * (0.25 * f[1] * dlnrho_ds + 0.5 * f[0] * dlnvA_ds) + WAVE_FREQUENCY * f[3]) / v_sum;
             k1[2] = (v_sum  * (0.25 * f[2] * dlnrho_ds + 0.5 * f[3] * dlnvA_ds) - WAVE_FREQUENCY * f[0]) / v_diff;
             k1[3] = (v_diff * (0.25 * f[3] * dlnrho_ds + 0.5 * f[2] * dlnvA_ds) - WAVE_FREQUENCY * f[1]) / v_sum;
 
             for( j=0; j<=3; j++ ) f[j] = RightCellProperties.elsasser_I[j] + 0.5 * step * k1[j];
+
+            dlnrho_ds = 0.5 * ((RightCellProperties.rho[2] - RightCellProperties.rho[0]) / (RightCellProperties.cell_width * RightCellProperties.rho[1]) +
+                                (CellProperties.rho[2] - CellProperties.rho[0]) / (CellProperties.cell_width * CellProperties.rho[1]));
+            dlnvA_ds  = 0.5 * ((RightCellProperties.v_A[2] - RightCellProperties.v_A[0]) / (RightCellProperties.cell_width * RightCellProperties.v_A[1]) +
+                                (CellProperties.v_A[2] - CellProperties.v_A[0]) / (CellProperties.cell_width * CellProperties.v_A[1]));
+            //v_sum  = 0.5 * (RightCellProperties.v[1] + RightCellProperties.v_A[1] + CellProperties.v[1] + CellProperties.v_A[1]);
+            //v_diff = 0.5 * (RightCellProperties.v[1] - RightCellProperties.v_A[1] + CellProperties.v[1] - CellProperties.v_A[1]);
+            v_sum  = 0.5 * (v_eff_n + RightCellProperties.v_A[1] + v_eff + CellProperties.v_A[1]);
+            v_diff = 0.5 * (v_eff_n - RightCellProperties.v_A[1] + v_eff - CellProperties.v_A[1]);
+
             k2[0] = (v_sum  * (0.25 * f[0] * dlnrho_ds + 0.5 * f[1] * dlnvA_ds) + WAVE_FREQUENCY * f[2]) / v_diff;
             k2[1] = (v_diff * (0.25 * f[1] * dlnrho_ds + 0.5 * f[0] * dlnvA_ds) + WAVE_FREQUENCY * f[3]) / v_sum;
             k2[2] = (v_sum  * (0.25 * f[2] * dlnrho_ds + 0.5 * f[3] * dlnvA_ds) - WAVE_FREQUENCY * f[0]) / v_diff;
@@ -2824,6 +2893,14 @@ int j;
             k3[3] = (v_diff * (0.25 * f[3] * dlnrho_ds + 0.5 * f[2] * dlnvA_ds) - WAVE_FREQUENCY * f[1]) / v_sum;
 
             for( j=0; j<=3; j++ ) f[j] = RightCellProperties.elsasser_I[j] + step * k3[j];
+
+            dlnrho_ds = (CellProperties.rho[2] - CellProperties.rho[0]) / (CellProperties.cell_width * CellProperties.rho[1]);
+            dlnvA_ds  = (CellProperties.v_A[2] - CellProperties.v_A[0]) / (CellProperties.cell_width * CellProperties.v_A[1]);
+            //v_sum  = CellProperties.v[1] + CellProperties.v_A[1];
+            //v_diff = CellProperties.v[1] - CellProperties.v_A[1];
+            v_sum  = v_eff + CellProperties.v_A[1];
+            v_diff = v_eff - CellProperties.v_A[1];
+
             k4[0] = (v_sum  * (0.25 * f[0] * dlnrho_ds + 0.5 * f[1] * dlnvA_ds) + WAVE_FREQUENCY * f[2]) / v_diff;
             k4[1] = (v_diff * (0.25 * f[1] * dlnrho_ds + 0.5 * f[0] * dlnvA_ds) + WAVE_FREQUENCY * f[3]) / v_sum;
             k4[2] = (v_sum  * (0.25 * f[2] * dlnrho_ds + 0.5 * f[3] * dlnvA_ds) - WAVE_FREQUENCY * f[0]) / v_diff;
@@ -2831,15 +2908,15 @@ int j;
 
             for( j=0; j<=3; j++ )
                 CellProperties.elsasser_I[j] = RightCellProperties.elsasser_I[j] + (step / 6.0) * (k1[j] + 2.0 * k2[j] + 2.0 * k3[j] + k4[j]);
+
+            CellProperties.dIbyds[0] = (v_sum  * (0.25 * CellProperties.elsasser_I[0] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[1] * dlnvA_ds) + WAVE_FREQUENCY * CellProperties.elsasser_I[2]) / v_diff;
+            CellProperties.dIbyds[1] = (v_diff * (0.25 * CellProperties.elsasser_I[1] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[0] * dlnvA_ds) + WAVE_FREQUENCY * CellProperties.elsasser_I[3]) / v_sum;
+            CellProperties.dIbyds[2] = (v_sum  * (0.25 * CellProperties.elsasser_I[2] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[3] * dlnvA_ds) - WAVE_FREQUENCY * CellProperties.elsasser_I[0]) / v_diff;
+            CellProperties.dIbyds[3] = (v_diff * (0.25 * CellProperties.elsasser_I[3] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[2] * dlnvA_ds) - WAVE_FREQUENCY * CellProperties.elsasser_I[1]) / v_sum;
+
+            for( j=0; j<=3; j++ )
+                CellProperties.ponderomotive_a += 0.25 * (CellProperties.elsasser_I[j] * CellProperties.dIbyds[j]);
         }
-
-        CellProperties.dIbyds[0] = (v_sum  * (0.25 * CellProperties.elsasser_I[0] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[1] * dlnvA_ds) + WAVE_FREQUENCY * CellProperties.elsasser_I[2]) / v_diff;
-        CellProperties.dIbyds[1] = (v_diff * (0.25 * CellProperties.elsasser_I[1] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[0] * dlnvA_ds) + WAVE_FREQUENCY * CellProperties.elsasser_I[3]) / v_sum;
-        CellProperties.dIbyds[2] = (v_sum  * (0.25 * CellProperties.elsasser_I[2] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[3] * dlnvA_ds) - WAVE_FREQUENCY * CellProperties.elsasser_I[0]) / v_diff;
-        CellProperties.dIbyds[3] = (v_diff * (0.25 * CellProperties.elsasser_I[3] * dlnrho_ds + 0.5 * CellProperties.elsasser_I[2] * dlnvA_ds) - WAVE_FREQUENCY * CellProperties.elsasser_I[1]) / v_sum;
-
-        for( j=0; j<=3; j++ )
-            CellProperties.ponderomotive_a += 0.25 * (CellProperties.elsasser_I[j] * CellProperties.dIbyds[j]);
 
         pActiveCell->UpdateCellProperties( &CellProperties );
 
